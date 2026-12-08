@@ -4,7 +4,6 @@
 
 mod common;
 
-use std::path::Path;
 use std::time::{Duration, Instant};
 
 use common::*;
@@ -261,6 +260,16 @@ async fn pending_request_state_is_bounded() {
     assert_eq!(done.report["verdict"], "INCONCLUSIVE");
 }
 
+/// Portable liveness check (macOS has no /proc).
+#[cfg(unix)]
+fn pid_alive(pid: &str) -> bool {
+    std::process::Command::new("kill")
+        .args(["-0", pid])
+        .stderr(std::process::Stdio::null())
+        .status()
+        .is_ok_and(|s| s.success())
+}
+
 #[cfg(unix)]
 #[tokio::test]
 async fn upstream_that_ignores_eof_is_killed_after_the_grace_period() {
@@ -278,7 +287,7 @@ async fn upstream_that_ignores_eof_is_killed_after_the_grace_period() {
         tokio::time::sleep(Duration::from_millis(20)).await;
     }
     let pid = std::fs::read_to_string(&pidfile).unwrap().trim().to_owned();
-    assert!(Path::new(&format!("/proc/{pid}")).exists());
+    assert!(pid_alive(&pid));
     let start = Instant::now();
     let done = exp.finish().await;
     let took = start.elapsed();
@@ -286,10 +295,7 @@ async fn upstream_that_ignores_eof_is_killed_after_the_grace_period() {
         took >= Duration::from_millis(1900) && took < Duration::from_secs(10),
         "{took:?}"
     );
-    assert!(
-        !Path::new(&format!("/proc/{pid}")).exists(),
-        "child {pid} still running"
-    );
+    assert!(!pid_alive(&pid), "child {pid} still running");
     assert_eq!(done.exit_code, Some(0));
     assert_eq!(done.report["stats"]["finish_reason"], "client_closed");
 }
