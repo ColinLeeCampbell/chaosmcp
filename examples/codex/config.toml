@@ -1,0 +1,16 @@
+# ~/.codex/config.toml (user) or .codex/config.toml (trusted projects).
+# Untested with Codex. Format follows the Codex MCP docs as of 2026-12-08.
+[mcp_servers.chaos-fixture]
+command = "/absolute/path/to/chaosmcp"
+args = [
+  "proxy", "stdio",
+  "--scenario", "/absolute/path/to/scenarios/lost-write-response.yaml",
+  "--events", "/absolute/path/to/runs/events.jsonl",
+  "--report", "/absolute/path/to/runs/report.json",
+  "--fixture-state", "/absolute/path/to/runs/state.json",
+  "--",
+  "/absolute/path/to/chaosmcp", "fixture-server",
+  "--state-file", "/absolute/path/to/runs/state.json",
+]
+# Documented default is 60 seconds; shorten it for lost-response scenarios.
+tool_timeout_sec = 10

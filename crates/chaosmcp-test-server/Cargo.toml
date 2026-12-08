@@ -1,0 +1,25 @@
+[package]
+name = "chaosmcp-test-server"
+description = "Stateful MCP fixture server and scripted MCP client for ChaosMCP experiments"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "chaosmcp-test-server"
+path = "src/main.rs"
+
+[dependencies]
+chaosmcp-core.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

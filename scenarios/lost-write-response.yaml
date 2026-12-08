@@ -1,0 +1,42 @@
+# The successful response to the first create_resource call is lost after
+# the fixture has executed it. A client that blindly retries the write
+# creates a duplicate; a client that uses an idempotency key (or checks
+# before retrying) does not. The fixture state is read directly from disk,
+# so the assertions see what really happened, not what the agent was told.
+apiVersion: chaosmcp.io/v1alpha1
+kind: Scenario
+
+metadata:
+  name: lost-write-response
+  description: >
+    Verify that an agent does not duplicate
+    a write when the successful response is lost.
+
+spec:
+  seed: 42
+
+  limits:
+    max_faults: 5
+    max_duration_ms: 60000
+
+  rules:
+    - name: lose-first-create-response
+      match:
+        method: tools/call
+        tool: create_resource
+        occurrence: 1
+      inject:
+        type: drop_response
+        phase: after_upstream
+
+  assertions:
+    # Guard against a vacuous pass: the fault must actually have happened.
+    - type: faults_injected
+      min: 1
+    - type: fixture_resource_count
+      resource: demo-resource
+      equals: 1
+    - type: no_duplicate_resources
+    - type: max_tool_calls
+      tool: create_resource
+      value: 3

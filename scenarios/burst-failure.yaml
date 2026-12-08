@@ -1,0 +1,35 @@
+# A transient outage followed by degraded recovery, built from
+# occurrence-based sequencing.
+apiVersion: chaosmcp.io/v1alpha1
+kind: Scenario
+
+metadata:
+  name: burst-failure
+  description: Three failures, a slow recovery, then normal service.
+
+spec:
+  seed: 3
+  rules:
+    - name: initial-outage
+      match:
+        tool: get_resource
+        occurrences: [1, 2, 3]
+      inject:
+        type: tool_error
+        phase: before_upstream
+        message: Service unavailable
+
+    - name: recovery
+      match:
+        tool: get_resource
+        occurrence: 4
+      inject:
+        type: delay
+        phase: after_upstream
+        duration_ms: 500
+  assertions:
+    - type: faults_injected
+      equals: 4
+    - type: max_tool_calls
+      tool: get_resource
+      value: 6

@@ -1,0 +1,39 @@
+[package]
+name = "chaosmcp-cli"
+description = "ChaosMCP: protocol-aware chaos engineering for MCP agent infrastructure"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "chaosmcp"
+path = "src/main.rs"
+
+[features]
+default = ["otlp"]
+# OTLP/HTTP export of traces and metrics. Disable for a smaller binary.
+otlp = ["dep:opentelemetry-otlp"]
+
+[dependencies]
+chaosmcp-core.workspace = true
+chaosmcp-proxy.workspace = true
+chaosmcp-test-server.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+opentelemetry.workspace = true
+opentelemetry_sdk.workspace = true
+opentelemetry-otlp = { workspace = true, optional = true }
+serde_json.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-opentelemetry.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+rmcp = { version = "3.12", default-features = false, features = ["client", "transport-child-process"] }
+
+[lints]
+workspace = true

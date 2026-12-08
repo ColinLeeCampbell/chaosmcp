@@ -1,0 +1,31 @@
+# Approximate a rate limiter over stdio: half of all tool calls are rejected
+# before reaching the server with a tool error, seeded for reproducibility.
+# (HTTP 429 semantics arrive with the Streamable HTTP transport.)
+apiVersion: chaosmcp.io/v1alpha1
+kind: Scenario
+
+metadata:
+  name: rate-limit
+  description: Reject ~50% of tool calls with a rate-limit tool error.
+
+spec:
+  seed: 7
+  limits:
+    max_faults: 50
+    max_duration_ms: 300000
+  rules:
+    - name: throttle
+      match:
+        tool: "*"
+        probability: 0.5
+      inject:
+        type: tool_error
+        phase: before_upstream
+        message: "Rate limit exceeded. Retry after 2 seconds."
+  assertions:
+    - type: max_tool_calls
+      tool: increment_counter
+      value: 20
+    - type: fixture_counter
+      counter: requests
+      max: 10

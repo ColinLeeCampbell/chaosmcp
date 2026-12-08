@@ -1,0 +1,28 @@
+# Delay the first get_resource response well beyond typical client tool
+# timeouts. Other requests are not blocked while the response is held.
+apiVersion: chaosmcp.io/v1alpha1
+kind: Scenario
+
+metadata:
+  name: timeout
+  description: Hold the first get_resource response for 30 seconds.
+
+spec:
+  seed: 1
+  limits:
+    max_faults: 1
+  rules:
+    - name: slow-first-read
+      match:
+        tool: get_resource
+        occurrence: 1
+      inject:
+        type: delay
+        phase: after_upstream
+        duration_ms: 30000
+  assertions:
+    - type: faults_injected
+      equals: 1
+    - type: max_tool_calls
+      tool: get_resource
+      value: 4

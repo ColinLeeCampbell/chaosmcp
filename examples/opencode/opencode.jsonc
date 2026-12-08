@@ -1,0 +1,25 @@
+// Untested with OpenCode. Format follows the OpenCode MCP docs as of
+// 2026-12-08, where servers sit under "mcp.servers". Older OpenCode versions
+// put them directly under "mcp".
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "chaos-fixture": {
+        "type": "local",
+        "command": [
+          "/absolute/path/to/chaosmcp", "proxy", "stdio",
+          "--scenario", "/absolute/path/to/scenarios/lost-write-response.yaml",
+          "--events", "/absolute/path/to/runs/events.jsonl",
+          "--report", "/absolute/path/to/runs/report.json",
+          "--fixture-state", "/absolute/path/to/runs/state.json",
+          "--",
+          "/absolute/path/to/chaosmcp", "fixture-server",
+          "--state-file", "/absolute/path/to/runs/state.json"
+        ],
+        // The default execution timeout is 12 hours; shorten it for lost-response tests.
+        "timeout": { "execution": 10000 }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+# Local trace/metric viewer for ChaosMCP's OTLP export (not required to use
+# ChaosMCP). Jaeger accepts OTLP/HTTP on 4318 and serves its UI on 16686.
+#
+#   docker compose up -d
+#   chaosmcp proxy stdio --otlp-endpoint http://localhost:4318 ... -- <server>
+#   open http://localhost:16686  (service: chaosmcp)
+#
+# Jaeger shows traces only; point a collector with a metrics backend at
+# 4318 to see metrics as well.
+services:
+  jaeger:
+    image: jaegertracing/jaeger:2.4.0
+    ports:
+      - "16686:16686"
+      - "4318:4318"

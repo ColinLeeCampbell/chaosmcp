@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "chaos-fixture": {
+      "type": "stdio",
+      "command": "/absolute/path/to/chaosmcp",
+      "args": [
+        "proxy", "stdio",
+        "--scenario", "/absolute/path/to/scenarios/lost-write-response.yaml",
+        "--events", "/absolute/path/to/runs/events.jsonl",
+        "--report", "/absolute/path/to/runs/report.json",
+        "--fixture-state", "/absolute/path/to/runs/state.json",
+        "--",
+        "/absolute/path/to/chaosmcp", "fixture-server",
+        "--state-file", "/absolute/path/to/runs/state.json"
+      ]
+    }
+  }
+}
